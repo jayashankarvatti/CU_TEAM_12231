@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Mother & Baby Health Dashboard</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: 'Segoe UI', sans-serif;
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            width: 230px;
+            height: 100vh;
+            background: #2c3e50;
+            color: white;
+            position: fixed;
+            padding: 20px;
+        }
+
+        .sidebar h2 {
+            text-align: center;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            margin: 15px 0;
+            cursor: pointer;
+        }
+
+        .sidebar a:hover {
+            color: #1abc9c;
+        }
+
+        .main {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        input {
+            width: 100%;
+            padding: 8px;
+            margin: 6px 0;
+        }
+
+        button {
+            padding: 10px;
+            background: #3498db;
+            color: white;
+            border: none;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        button:hover {
+            background: #2980b9;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .result-high {
+            color: red;
+            font-weight: bold;
+        }
+
+        .result-low {
+            color: green;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="sidebar">
+    <h2>🩺 Health AI</h2>
+    <a onclick="showSection('home')">Dashboard</a>
+    <a onclick="showSection('disease')">Disease Prediction</a>
+    <a onclick="showSection('vaccine')">Vaccine Reminder</a>
+</div>
+
+<div class="main">
+
+    <!-- HOME SECTION -->
+    <div id="home" class="card">
+        <h2>Welcome to Mother & Baby Health System</h2>
+        <p>AI-powered disease risk detection & vaccination tracking.</p>
+    </div>
+
+    <!-- DISEASE SECTION -->
+    <div id="disease" class="card hidden">
+        <h2>Disease Prediction</h2>
+        <input id="age" placeholder="Mother Age">
+        <input id="bp" placeholder="Blood Pressure">
+        <input id="weight" placeholder="Baby Weight">
+        <button onclick="predict()">Predict Risk</button>
+        <p id="result"></p>
+    </div>
+
+    <!-- VACCINE SECTION -->
+    <div id="vaccine" class="card hidden">
+        <h2>Vaccine Reminder</h2>
+        <input id="dob" type="date">
+        <button onclick="vaccine()">Get Vaccine Schedule</button>
+        <ul id="vaccines"></ul>
+    </div>
+
+</div>
+
+<script>
+
+function showSection(sectionId) {
+    document.getElementById("home").classList.add("hidden");
+    document.getElementById("disease").classList.add("hidden");
+    document.getElementById("vaccine").classList.add("hidden");
+
+    document.getElementById(sectionId).classList.remove("hidden");
+}
+
+function predict() {
+    let age = document.getElementById("age").value;
+    let bp = document.getElementById("bp").value;
+    let weight = document.getElementById("weight").value;
+
+    fetch(`http://127.0.0.1:8000/predict?mother_age=${age}&bp=${bp}&baby_weight=${weight}`)
+        .then(res => res.json())
+        .then(data => {
+            let result = document.getElementById("result");
+
+            if(data.disease_risk === "High Risk") {
+                result.innerText = data.disease_risk;
+                result.className = "result-high";
+            } else {
+                result.innerText = data.disease_risk;
+                result.className = "result-low";
+            }
+        });
+}
+
+function vaccine() {
+    let dob = document.getElementById("dob").value;
+
+    fetch(`http://127.0.0.1:8000/vaccine-reminder?dob=${dob}`)
+        .then(res => res.json())
+        .then(data => {
+            let list = document.getElementById("vaccines");
+            list.innerHTML = "";
+            data.forEach(v => {
+                let li = document.createElement("li");
+                li.innerText = `${v.vaccine} - ${v.due_date}`;
+                list.appendChild(li);
+            });
+        });
+}
+
+</script>
+
+</body>
+</html>
